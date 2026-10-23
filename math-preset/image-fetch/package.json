@@ -1,0 +1,16 @@
+{
+  "name": "dsh-plugin-image-fetch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent tool: download a QQ/OneBot image URL into the workspace and return a local path readable by read_image.",
+  "type": "module",
+  "main": "index.js",
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.6"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  }
+}
