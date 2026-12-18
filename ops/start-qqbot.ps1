@@ -1,138 +1,140 @@
-# start-qqbot.ps1 — bring the QQ maths-tutor bot back up after a shutdown.
+﻿# start-qqbot.ps1 — bring up the Luwei stack on the Windows deployment machine.
 #
-# Run this ONCE after logging in (double-click, or: powershell -File start-qqbot.ps1).
-# It is idempotent: anything already running is left alone.
+# Order matters: the protocol end (LLBot + QQ, OneBot 11 WS :3001) must be
+# listening before the DSH host connects, and the host must be up before the
+# watchdog can keep it alive. Everything here is idempotent: already-running
+# pieces are left alone.
 #
-# Order matters, and each step is reported so a failure is never silent:
-#   1. NapCat + QQ must be up and the OneBot WS port (3001) must be listening —
-#      the bridge only connects outward to it.
-#   2. DSH host for the `qqbot` profile.
-#   3. A watchdog loop that restarts the host if it ever dies.
+# The registered scheduled tasks are the source of truth for HOW each piece
+# runs (same command lines as the boot path):
+#   LuweiLLBot     -> C:\luwei\llbot\LuckyLillia.exe        (ONLOGON)
+#   LuweiHost      -> node dsh\lib\bin.js --profile qqbot    (ONLOGON, cwd C:\luwei\work)
+#   LuweiWatchdog  -> qqbot-watchdog.ps1                     (every 2 minutes)
+#   LuweiBootAudit -> boot-audit.ps1                         (ONSTART, SYSTEM)
+#
+# USAGE
+#   powershell -NoProfile -ExecutionPolicy Bypass -File C:\luwei\work\start-qqbot.ps1
+#   ... -OneBotPort 3001 -NoHostStart   (only protocol end + bridge + watchdog)
 [CmdletBinding()]
 param(
   [int]$OneBotPort = 3001,
-  [string]$DshBin = 'C:\Users\<you>\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\lib\bin.js',
+  [string]$WorkDir = 'C:\luwei\work',
   [string]$ProfileDir = "$env:USERPROFILE\.dsh\profiles\qqbot",
-  [string]$Watchdog = 'D:\ds workpart\qqbot-watchdog.ps1',
-  [string]$NodeExe = 'node'
+  [string]$NodeExe = 'C:\luwei\node\node.exe',
+  [string]$DshBin = 'C:\luwei\node\node_modules\@deepseek-ai\dsh\lib\bin.js',
+  [string]$LLBotExe = 'C:\luwei\llbot\LuckyLillia.exe',
+  [string]$LLBotTask = 'LuweiLLBot',
+  [string]$HostTask = 'LuweiHost',
+  [string]$WatchdogTask = 'LuweiWatchdog',
+  [int]$LLBotWaitSeconds = 60,
+  [switch]$NoHostStart
 )
 
 $ErrorActionPreference = 'Continue'
+function Say([string]$s) { Write-Host ('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $s) }
 
-function Say([string]$Text, [string]$Level = 'info') {
-  $stamp = Get-Date -Format 'HH:mm:ss'
-  switch ($Level) {
-    'ok'   { Write-Host "[$stamp]  OK   $Text" -ForegroundColor Green }
-    'warn' { Write-Host "[$stamp]  WARN $Text" -ForegroundColor Yellow }
-    'err'  { Write-Host "[$stamp]  FAIL $Text" -ForegroundColor Red }
-    default { Write-Host "[$stamp]  ..   $Text" -ForegroundColor Gray }
-  }
+function Get-PortOwner([int]$Port) {
+  $c = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+  if ($c) { return ($c | Select-Object -First 1).OwningProcess }
+  return 0
+}
+function Test-LlbotProcess {
+  return [bool](Get-Process -Name 'LuckyLillia' -ErrorAction SilentlyContinue)
+}
+function Get-HostProcesses {
+  return @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match '--profile\s+qqbot' })
+}
+function Start-TaskIfNeeded([string]$TaskName) {
+  $t = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+  if (-not $t) { Say "task $TaskName not found"; return $false }
+  Start-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+  return $true
 }
 
-function Test-Port([int]$Port) {
-  try {
-    $client = New-Object System.Net.Sockets.TcpClient
-    $ok = $client.ConnectAsync('127.0.0.1', $Port).Wait(3000)
-    $client.Close()
-    return $ok
-  } catch { return $false }
-}
-
-Write-Host ''
-Write-Host '=== QQ 机器人启动 ===' -ForegroundColor Cyan
-Write-Host ''
-
-# ── 1. NapCat / QQ ──────────────────────────────────────────────────────────
-$napcat = Get-Process -Name 'NapCatQQ-Desktop' -ErrorAction SilentlyContinue
-$qq = Get-Process -Name 'QQ' -ErrorAction SilentlyContinue |
-  Where-Object { $_.MainWindowTitle -ne '' -or $_.WorkingSet64 -gt 200MB } |
-  Select-Object -First 1
-
-if ($napcat) { Say 'NapCat 桌面版已在运行' 'ok' } else { Say 'NapCat 桌面版未运行' 'warn' }
-
-if (Test-Port $OneBotPort) {
-  Say "OneBot WebSocket 端口 $OneBotPort 已就绪" 'ok'
+# ---- 1. protocol end: LLBot + QQ -------------------------------------------
+Say '== LLBot / OneBot =='
+$owner = Get-PortOwner $OneBotPort
+if ($owner -and (Test-LlbotProcess)) {
+  Say "LLBot already up (pid $((Get-Process LuckyLillia | Select-Object -First 1).Id)); OneBot port $OneBotPort owner pid=$owner"
 } else {
-  Say "OneBot WebSocket 端口 $OneBotPort 未监听" 'err'
-  Write-Host ''
-  Write-Host '  请先做这两件事,然后重新运行本脚本:' -ForegroundColor Yellow
-  Write-Host '   1. 启动 NapCatQQ Desktop(D:\luwei\NapCatQQ-Desktop.exe 或开始菜单)'
-  Write-Host '   2. 确认 QQ 号 <BOT_QQ> 已登录(NapCat 里显示在线)'
-  Write-Host ''
-  Write-Host '  如果 NapCat 里显示已登录但端口仍不通,去它的 WebUI 检查网络配置:' -ForegroundColor Yellow
-  Write-Host '   网络配置 → WebSocket 服务器 → 启用,地址 127.0.0.1:3001' -ForegroundColor Yellow
-  Write-Host ''
-  exit 1
-}
-
-# ── 2. DSH host ─────────────────────────────────────────────────────────────
-# 先对齐桥接插件:node_modules 里的 @yachangchang/dsh-qq-bridge 是 npm 管的目录,
-# 任何 `npm install` 都会用 registry 版本盖掉本地 fork(@ 门控 / 引用解析 / 私聊
-# 对所有人开放会一起消失)。deploy-qq-bridge.ps1 检测并修好,host 启动时生效。
-$DeployScript = 'D:\ds workpart\deploy-qq-bridge.ps1'
-if (Test-Path $DeployScript) {
-  $bridgeOut = & $DeployScript -Quiet
-  $bridgeText = ($bridgeOut | Where-Object { $_ -like 'BRIDGE *' } | Select-Object -Last 1)
-  if ($bridgeText -match 'PINNED|COPY-OK') { Say "桥接插件 $bridgeText" 'ok' }
-  else { Say "桥接插件 $bridgeText(已按 fork 修好,host 起来就生效)" 'warn' }
-} else {
-  Say "找不到 $DeployScript(fork 被覆盖时不会自动恢复)" 'warn'
-}
-
-$host_ = Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
-  Where-Object { $_.CommandLine -match '--profile\s+qqbot' }
-
-if ($host_) {
-  Say ("DSH qqbot host 已在运行 (pid {0})" -f ($host_.ProcessId -join ',')) 'ok'
-} else {
-  Say 'DSH qqbot host 未运行,启动中…'
-  Start-Process -FilePath $NodeExe `
-    -ArgumentList @($DshBin, '--profile', 'qqbot') `
-    -WorkingDirectory $ProfileDir `
-    -WindowStyle Hidden `
-    -RedirectStandardError "$env:USERPROFILE\.dsh\qqbot-host.err.log" `
-    -RedirectStandardOutput "$env:USERPROFILE\.dsh\qqbot-host.out.log"
-  Start-Sleep -Seconds 8
-  $host_ = Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -match '--profile\s+qqbot' }
-  if ($host_) { Say ("DSH host 已启动 (pid {0})" -f ($host_.ProcessId -join ',')) 'ok' }
-  else { Say 'DSH host 启动失败,查看 ~/.dsh/qqbot-host.err.log' 'err'; exit 1 }
-}
-
-# ── 3. watchdog ─────────────────────────────────────────────────────────────
-if (Test-Path $Watchdog) {
-  $wd = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
-    Where-Object { $_.CommandLine -match 'qqbot-watchdog' -and $_.CommandLine -match '\-Loop' }
-  if ($wd) {
-    Say '看门狗已在运行' 'ok'
-  } else {
-    Say '启动看门狗(独立窗口,可最小化;关掉它 = 失去自动重启)'
-    # 路径含空格:必须作为「一个带引号的参数」传给 -File,否则 PowerShell 5.1
-    # 会把它拆成 D:\ds,子进程秒退,而父进程仍然报“已启动”。
-    $quoted = '"' + $Watchdog + '"'
-    Start-Process -FilePath 'powershell.exe' `
-      -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $quoted, '-Loop') `
-      -WindowStyle Minimized
-    Start-Sleep -Seconds 5
-    $wd = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
-      Where-Object { $_.CommandLine -match 'qqbot-watchdog' -and $_.CommandLine -match '\-Loop' }
-    if ($wd) {
-      Say ("看门狗已启动 (pid {0})" -f ($wd.ProcessId -join ',')) 'ok'
+  if (-not (Test-LlbotProcess)) {
+    if (Test-Path $LLBotExe) {
+      Say 'LLBot not running -> Start-ScheduledTask LuweiLLBot'
+      if (-not (Start-TaskIfNeeded $LLBotTask)) {
+        Say "starting $LLBotExe directly"
+        Start-Process -FilePath $LLBotExe -WorkingDirectory (Split-Path -Parent $LLBotExe) -WindowStyle Hidden
+      }
     } else {
-      Say '看门狗没能存活,请手动启动以查看报错:' 'err'
-      Write-Host "   powershell -NoProfile -ExecutionPolicy Bypass -File `"$Watchdog`" -Loop" -ForegroundColor Yellow
+      Say "WARN LLBot exe not found: $LLBotExe"
     }
   }
-} else {
-  Say "找不到看门狗脚本 $Watchdog(跳过;host 崩溃后不会自动恢复)" 'warn'
+  $deadline = (Get-Date).AddSeconds($LLBotWaitSeconds)
+  while ((Get-Date) -lt $deadline) {
+    if (Get-PortOwner $OneBotPort) { break }
+    Start-Sleep -Seconds 3
+  }
+  $owner = Get-PortOwner $OneBotPort
+  if ($owner) { Say "OneBot port $OneBotPort listening, owner pid=$owner" }
+  else { Say "WARN OneBot port $OneBotPort not listening after ${LLBotWaitSeconds}s (QQ 可能还没登录，看 LLBot 日志/网页)" }
 }
 
-Write-Host ''
-Write-Host '=== 就绪 ===' -ForegroundColor Cyan
-Write-Host '现在可以用手机 QQ 给 <BOT_QQ> 发题了。'
-Write-Host ''
-Write-Host '排查用日志:' -ForegroundColor Gray
-Write-Host '  收发记录  C:\ProgramData\NapCatQQ Desktop\logs\bots\bots\<BOT_QQ>.log'
-Write-Host "  host 错误 $env:USERPROFILE\.dsh\qqbot-host.err.log"
-Write-Host "  看门狗    $env:USERPROFILE\.dsh\qqbot-watchdog.log"
-Write-Host ''
+# ---- 2. bridge drift check / repair -----------------------------------------
+Say '== bridge fork =='
+$deploy = Join-Path $WorkDir 'deploy-qq-bridge.ps1'
+if (Test-Path $deploy) {
+  & powershell -NoProfile -ExecutionPolicy Bypass -File $deploy -Quiet | ForEach-Object { Say $_ }
+} else { Say "WARN deploy script missing: $deploy" }
+
+# ---- 3. DSH host (profile qqbot) --------------------------------------------
+Say '== DSH host =='
+$hosts = Get-HostProcesses
+if ($hosts.Count -gt 0) {
+  Say ("host already running: pid=" + (($hosts | ForEach-Object { $_.ProcessId }) -join ','))
+} elseif (-not $NoHostStart) {
+  if (-not (Start-TaskIfNeeded $HostTask)) {
+    $logDir = Join-Path $WorkDir 'logs'
+    if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Force -Path $logDir | Out-Null }
+    Say 'starting host directly'
+    Start-Process -FilePath $NodeExe `
+      -ArgumentList @($DshBin, '--profile', 'qqbot') `
+      -WorkingDirectory $WorkDir -WindowStyle Hidden `
+      -RedirectStandardOutput (Join-Path $logDir 'host.out.log') `
+      -RedirectStandardError (Join-Path $logDir 'host.err.log') | Out-Null
+  }
+  $deadline = (Get-Date).AddSeconds(20)
+  while ((Get-Date) -lt $deadline) {
+    if ((Get-HostProcesses).Count -gt 0) { break }
+    Start-Sleep -Seconds 2
+  }
+  $hosts = Get-HostProcesses
+  if ($hosts.Count -gt 0) { Say ("host started: pid=" + (($hosts | ForEach-Object { $_.ProcessId }) -join ',')) }
+  else { Say 'WARN host still not running; check logs\host.err.log' }
+}
+
+# ---- 4. watchdog ------------------------------------------------------------
+Say '== watchdog =='
+$t = Get-ScheduledTask -TaskName $WatchdogTask -ErrorAction SilentlyContinue
+if ($t) {
+  if ($t.State -ne 'Running') { Start-ScheduledTask -TaskName $WatchdogTask -ErrorAction SilentlyContinue }
+  $t2 = Get-ScheduledTask -TaskName $WatchdogTask -ErrorAction SilentlyContinue
+  Say "task $WatchdogTask state=$($t2.State)"
+} else {
+  $wd = Join-Path $WorkDir 'qqbot-watchdog.ps1'
+  $wproc = Get-CimInstance Win32_Process -Filter "Name='powershell.exe' OR Name='pwsh.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match 'qqbot-watchdog' }
+  if (-not $wproc -and (Test-Path $wd)) {
+    Say 'task missing -> starting watchdog script'
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',$wd,'-Loop') -WindowStyle Hidden
+  }
+  Say "watchdog process count=$(@($wproc).Count)"
+}
+
+# ---- 5. summary -------------------------------------------------------------
+Say '== summary =='
+$owner = Get-PortOwner $OneBotPort
+$est = Get-NetTCPConnection -RemotePort $OneBotPort -State Established -ErrorAction SilentlyContinue |
+  Select-Object -ExpandProperty OwningProcess -Unique
+Say ("OneBot :{0} listen={1} owner={2}; bridge established pids={3}; host pids={4}; LLBot proc={5}" -f `
+  $OneBotPort, [bool]$owner, $owner, (@($est) -join ','), (((Get-HostProcesses) | ForEach-Object { $_.ProcessId }) -join ','), [bool](Test-LlbotProcess))
+Say 'logs: C:\luwei\work\logs\host.out.log / host.err.log; watchdog: %USERPROFILE%\.dsh\qqbot-watchdog.log; health: ops\health-now.ps1'

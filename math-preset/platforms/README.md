@@ -76,7 +76,7 @@ node install-preset.mjs --platform linux
 用假 `DSH_HOME` 在工作区里装一遍，真机 preset 一个字节都不会动：
 
 ```powershell
-$fake = 'D:\ds workpart\_research\preset-install-test'
+$fake = '<workspace>\_research\preset-install-test'
 $env:DSH_HOME = $fake
 New-Item -ItemType Directory -Force -Path "$fake\profiles\qqbot\node_modules\@yachangchang\dsh-qq-bridge\agent-presets" | Out-Null
 Copy-Item 'C:\Users\<you>\.dsh\profiles\qqbot\node_modules\@yachangchang\dsh-qq-bridge\agent-presets\dsh-qq-bridge' `

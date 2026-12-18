@@ -52,7 +52,7 @@ for (const p of presets) {
 // ---- file: 插件可导入性 -----------------------------------------------------
 // 发现(discovery)只校验组合形状,看不出插件自己 import 不到东西。
 // 2026-09-30 真实事故:profile 里 `dsh-plugin-image-fetch` 是 file: 依赖,加载时的
-// realpath 落在工作区(D:\ds workpart\...),于是插件内部那句
+// realpath 落在工作区(<workspace>\...),于是插件内部那句
 // `import { defineTool } from '@deepseek-ai/dsh-tools'` 解析失败 ——
 // preset dsh-qq-math 挂载报 "Cannot find package '@deepseek-ai/dsh-tools'",
 // 而 discoverPresets 当时仍然报 ok。

@@ -1,4 +1,4 @@
-# deploy-qq-bridge.ps1 — keep the QQ bridge plugin pinned to the local fork.
+﻿# deploy-qq-bridge.ps1 — keep the QQ bridge plugin pinned to the local fork.
 #
 # WHY THIS EXISTS
 #   `~/.dsh/profiles/qqbot/node_modules/@yachangchang/dsh-qq-bridge` is an
@@ -18,15 +18,15 @@
 #     mid-turn loses the whole answer.
 #
 # PINNED LAYOUT (what "healthy" looks like)
-#   profile package.json:  "@yachangchang/dsh-qq-bridge": "file:D:/ds workpart/bridge-fork/dsh-qq-bridge"
+#   profile package.json:  "@yachangchang/dsh-qq-bridge": "file:C:/luwei/work/bridge-fork/dsh-qq-bridge"
 #   node_modules/@yachangchang/dsh-qq-bridge  ->  junction to that fork directory
 #   With that in place `npm install` can only re-create the link: the fork's
 #   files themselves are never overwritten.
 #
 # USAGE
-#   powershell -NoProfile -ExecutionPolicy Bypass -File "D:\ds workpart\deploy-qq-bridge.ps1"
-#   powershell -NoProfile -ExecutionPolicy Bypass -File "D:\ds workpart\deploy-qq-bridge.ps1" -Verify
-#   powershell -NoProfile -ExecutionPolicy Bypass -File "D:\ds workpart\deploy-qq-bridge.ps1" -Restart
+#   powershell -NoProfile -ExecutionPolicy Bypass -File "C:\luwei\work\deploy-qq-bridge.ps1"
+#   powershell -NoProfile -ExecutionPolicy Bypass -File "C:\luwei\work\deploy-qq-bridge.ps1" -Verify
+#   powershell -NoProfile -ExecutionPolicy Bypass -File "C:\luwei\work\deploy-qq-bridge.ps1" -Restart
 #
 # NOTE: this script never calls `exit`, so it is safe to run in-process from the
 # watchdog / start-qqbot.ps1. Every run prints exactly one `BRIDGE <STATE> ...`
@@ -36,7 +36,7 @@ param(
   [switch]$Verify,
   [switch]$Quiet,
   [switch]$Restart,
-  [string]$Fork = 'D:\ds workpart\bridge-fork\dsh-qq-bridge',
+  [string]$Fork = 'C:\luwei\work\bridge-fork\dsh-qq-bridge',
   [string]$ProfileDir = "$env:USERPROFILE\.dsh\profiles\qqbot",
   [string]$Target,
   [string]$PackageName = '@yachangchang/dsh-qq-bridge',
@@ -45,10 +45,10 @@ param(
   # '@deepseek-ai/dsh-tools'` needs a shim inside the plugin directory
   # (2026-09-30 incident: preset dsh-qq-math failed to mount with
   # "Cannot find package '@deepseek-ai/dsh-tools'").
-  [string]$ImageFetchDir = 'D:\ds workpart\math-preset\image-fetch',
-  [string]$DshToolsFallback = 'C:\Users\<you>\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-tools',
-  [string]$DshBin = 'C:\Users\<you>\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh\lib\bin.js',
-  [string]$NodeExe = 'node',
+  [string]$ImageFetchDir = 'C:\luwei\work\math-preset\image-fetch',
+  [string]$DshToolsFallback = 'C:\luwei\node\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-tools',
+  [string]$DshBin = 'C:\luwei\node\node_modules\@deepseek-ai\dsh\lib\bin.js',
+  [string]$NodeExe = 'C:\luwei\node\node.exe',
   [int]$IdleSeconds = 900,
   [string]$LogPath = "$env:USERPROFILE\.dsh\qqbot-watchdog.log"
 )
@@ -209,7 +209,7 @@ function Restart-HostIfIdle {
 }
 
 # ---- image-fetch(file: 插件)的 DSH 内部依赖 ---------------------------------
-# npm 把 file: 依赖装成指向工作区的联接,插件的 realpath 就落在 D:\ds workpart\...,
+# npm 把 file: 依赖装成指向工作区的联接,插件的 realpath 就落在工作区目录 ...,
 # 于是插件内部 `import '@deepseek-ai/dsh-tools'` 向上找不到 DSH 自带的包
 # (那包只在 CLI 树 / ~\.dsh\profiles\node_modules 里)。修法:在插件目录里放一份
 # 指向已安装 dsh-tools 的联接,插件就自带依赖、与它在 node_modules 里是拷贝还是

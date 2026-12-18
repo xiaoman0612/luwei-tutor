@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#070a10}
+  body{width:1680px;height:1180px;overflow:hidden;
+       font-family:"Microsoft YaHei","Segoe UI",sans-serif;color:#e8edf7;
+       background:radial-gradient(1200px 600px at 12% -10%, #17233d 0%, #0b101a 45%, #070a10 100%);}
+  .wrap{width:1680px;height:1180px;padding:24px 28px;display:flex;flex-direction:column;gap:14px}
+  .card{background:linear-gradient(180deg,#141b28 0%,#111722 100%);border:1px solid #222d40;border-radius:12px}
+  header{display:flex;align-items:center;justify-content:space-between;height:52px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3d7bfd,#7a5cff);
+        display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;color:#fff}
+  h1{font-size:21px;font-weight:700;letter-spacing:.5px}
+  .sub{font-size:12px;color:#7f8ca6;margin-top:3px}
+  .right{display:flex;align-items:center;gap:16px;font-size:12px;color:#93a0b8}
+  .pill{border:1px solid #2b3850;border-radius:999px;padding:6px 12px;background:#111826;display:flex;align-items:center;gap:8px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#2ecc8f;box-shadow:0 0 8px #2ecc8f}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;height:104px}
+  .kpi{padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
+  .kpi .lab{font-size:12px;color:#8b98ad}
+  .kpi .val{font-size:29px;font-weight:700;letter-spacing:.5px}
+  .kpi .val span{font-size:15px;font-weight:500;color:#9fb0c9;margin-left:3px}
+  .kpi .delta{font-size:11px;color:#6f7d94}
+  .up{color:#4ade80}.warn{color:#f5b043}.blue{color:#6ea8ff}.vio{color:#a78bfa}
+  .mid{display:grid;grid-template-columns:1.95fr 1fr;gap:14px;height:352px}
+  .panel{padding:16px 18px;display:flex;flex-direction:column}
+  .ph{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+  .ph h2{font-size:14px;font-weight:600}
+  .ph .hint{font-size:11px;color:#77849c}
+  .legend{display:flex;gap:14px;font-size:11px;color:#93a0b8;align-items:center}
+  .sw{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+  .table{flex:1;padding:16px 18px;display:flex;flex-direction:column}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-size:11px;color:#7c8aa2;font-weight:500;text-align:left;padding:7px 8px;border-bottom:1px solid #253044;text-transform:none}
+  th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
+  td{padding:7px 8px;border-bottom:1px solid #1a2331;color:#cfd9ea}
+  td.user{font-weight:600;color:#e8edf7;font-family:"Cascadia Mono",Consolas,monospace;font-size:11.5px}
+  .tag{font-size:10px;padding:2px 7px;border-radius:999px;margin-left:8px;vertical-align:1px}
+  .tag.test{background:#3a2a12;color:#f5b043;border:1px solid #6b4a1b}
+  .tag.lead{background:#122c4f;color:#6ea8ff;border:1px solid #234a7c}
+  .bottom{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:14px;height:212px}
+  .mini{display:flex;gap:18px;margin-top:6px}
+  .mini .m{flex:1;background:#0d1420;border:1px solid #1d2737;border-radius:9px;padding:10px 12px}
+  .mini .m .v{font-size:20px;font-weight:700;margin-top:4px}
+  .mini .m .l{font-size:11px;color:#7f8ca6}
+  .note{font-size:11px;color:#6b7990;line-height:1.55}
+  footer{height:26px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#5f6c83}
+  svg text{font-family:"Microsoft YaHei",sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">璐</div>
+      <div>
+        <h1>璐微 · QQ 数学辅导机器人 <span style="font-size:12px;color:#7f8ca6;font-weight:400;margin-left:8px">运营后台 / 用量概览</span></h1>
+        <div class="sub">DeepSeek Harness 会话日志 · 用户端调用统计 · 数据截至 2026-12-02</div>
+      </div>
+    </div>
+    <div class="right">
+      <div class="pill"><span class="dot"></span>快照生成 2026-12-05 11:52</div>
+      <div class="pill">范围 2026-09-23 – 2026-12-02</div>
+      <div class="pill">旧机 · DESKTOP（D:\ds workpart）</div>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="card kpi"><div class="lab">QQ 用户</div><div class="val">12 <span>人</span></div><div class="delta">真实外测 11 人 · 自测号 1</div></div>
+    <div class="card kpi"><div class="lab">会话数</div><div class="val">53</div><div class="delta">真实用户 21 · 自测 32</div></div>
+    <div class="card kpi"><div class="lab">用户提问</div><div class="val">255</div><div class="delta">图片提问 74 条（<span class="blue">29%</span>）</div></div>
+    <div class="card kpi"><div class="lab">模型调用</div><div class="val">1,193</div><div class="delta">平均每问 4.7 次 · 失败 3</div></div>
+    <div class="card kpi"><div class="lab">计量 Tokens</div><div class="val">55.9<span>M</span></div><div class="delta">缓存命中率 <span class="up">98.4%</span></div></div>
+    <div class="card kpi"><div class="lab">估算成本</div><div class="val">$1.16</div><div class="delta">≈ ¥8.3 · 真实用户 $0.43</div></div>
+  </div>
+
+  <div class="mid">
+    <div class="card panel">
+      <div class="ph">
+        <h2>每周提问与模型调用</h2>
+        <div class="legend">
+          <span><i class="sw" style="background:#3d7bfd"></i>提问</span>
+          <span><i class="sw" style="background:#2ecc8f;border-radius:50%"></i>模型调用</span>
+        </div>
+      </div>
+      <svg id="weekly" style="width:100%;height:100%"></svg>
+    </div>
+    <div class="card panel">
+      <div class="ph"><h2>Token 结构</h2><div class="hint">计量 55,928,051</div></div>
+      <div style="display:flex;align-items:center;gap:12px;flex:1">
+        <svg id="donut" style="width:190px;height:190px"></svg>
+        <div style="font-size:12px;line-height:2;color:#b9c5d8">
+          <div><i class="sw" style="background:#3d7bfd"></i>输入（未缓存）<b style="float:right;margin-left:26px">890,301</b></div>
+          <div><i class="sw" style="background:#8b5cf6"></i>缓存读取<b style="float:right;margin-left:26px">54,365,184</b></div>
+          <div><i class="sw" style="background:#2ecc8f"></i>输出<b style="float:right;margin-left:26px">672,566</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card table">
+    <div class="ph"><h2>用户用量排行</h2><div class="hint">按模型调用降序 · 用户标识已脱敏</div></div>
+    <table>
+      <thead><tr>
+        <th>用户</th><th class="n">会话</th><th class="n">提问</th><th class="n">模型调用</th>
+        <th class="n">输入 Tokens</th><th class="n">输出 Tokens</th><th class="n">成本</th><th>活跃日</th><th>首次</th><th>末次</th>
+      </tr></thead>
+      <tbody>
+        <tr><td class="user">5tn3j7<span class="tag test">自测号</span></td><td class="n">32</td><td class="n">131</td><td class="n">777</td><td class="n">593,749</td><td class="n">445,177</td><td class="n">$0.732</td><td>21</td><td>09-23</td><td>12-02</td></tr>
+        <tr><td class="user">1sx1i3v<span class="tag lead">重度</span></td><td class="n">3</td><td class="n">75</td><td class="n">184</td><td class="n">113,605</td><td class="n">107,384</td><td class="n">$0.214</td><td>3</td><td>10-07</td><td>10-18</td></tr>
+        <tr><td class="user">1aler45</td><td class="n">1</td><td class="n">5</td><td class="n">88</td><td class="n">61,959</td><td class="n">62,757</td><td class="n">$0.094</td><td>1</td><td>10-13</td><td>10-13</td></tr>
+        <tr><td class="user">y0tpqr</td><td class="n">4</td><td class="n">11</td><td class="n">58</td><td class="n">42,536</td><td class="n">34,670</td><td class="n">$0.058</td><td>4</td><td>09-24</td><td>10-16</td></tr>
+        <tr><td class="user">9us9rs</td><td class="n">4</td><td class="n">14</td><td class="n">35</td><td class="n">23,145</td><td class="n">7,038</td><td class="n">$0.025</td><td>3</td><td>09-30</td><td>10-14</td></tr>
+        <tr><td class="user">19vyk2r</td><td class="n">2</td><td class="n">8</td><td class="n">20</td><td class="n">9,946</td><td class="n">5,246</td><td class="n">$0.015</td><td>2</td><td>10-12</td><td>10-18</td></tr>
+        <tr><td class="user" style="color:#8b98ad">其他 6 人</td><td class="n">7</td><td class="n">11</td><td class="n">31</td><td class="n">45,361</td><td class="n">10,294</td><td class="n">$0.021</td><td>6</td><td>09-25</td><td>11-15</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bottom">
+    <div class="card panel">
+      <div class="ph"><h2>单次调用 / 单条提问</h2><div class="hint">tokens 均值</div></div>
+      <div class="mini">
+        <div class="m"><div class="l">每次调用</div><div class="v">46,878</div><div class="l">其中缓存 45,568</div></div>
+        <div class="m"><div class="l">每条提问</div><div class="v">219,326</div><div class="l">输出 2,638</div></div>
+      </div>
+      <div class="note" style="margin-top:10px">输出:输入 ≈ 0.76:1 · 每条提问平均触发 4.7 次调用</div>
+    </div>
+    <div class="card panel">
+      <div class="ph"><h2>峰谷成本</h2><div class="hint">DeepSeek 计费时段</div></div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px">
+        <div style="font-size:11px;color:#93a0b8">高峰（工作日 09–12 / 14–18）· 307 次调用</div>
+        <div style="height:16px;background:#0d1420;border-radius:5px;overflow:hidden"><div style="width:36%;height:100%;background:linear-gradient(90deg,#f5b043,#ef7d3a)"></div></div>
+        <div style="font-size:11px;color:#93a0b8;display:flex;justify-content:space-between"><span>$0.422 · 36%</span><span>单价 $0.44 / 1.32</span></div>
+        <div style="font-size:11px;color:#93a0b8;margin-top:2px">低谷（晚间等）· 885 次调用</div>
+        <div style="height:16px;background:#0d1420;border-radius:5px;overflow:hidden"><div style="width:64%;height:100%;background:linear-gradient(90deg,#2ecc8f,#3d7bfd)"></div></div>
+        <div style="font-size:11px;color:#93a0b8;display:flex;justify-content:space-between"><span>$0.736 · 64%</span><span>单价 $0.22 / 0.66</span></div>
+      </div>
+    </div>
+    <div class="card panel">
+      <div class="ph"><h2>提问时段分布</h2><div class="hint">24h · 晚间 20–22 点占 28%</div></div>
+      <svg id="hours" style="width:100%;height:130px"></svg>
+      <div class="note" style="margin-top:6px">响应中位 5.8 s · P90 43.0 s · 会话时长中位 5 分钟</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>口径：仅本机旧机 2026-12-02 前会话；12-03 起迁至新机 <HOST>，未纳入。5tn3j7 为按行为推断的自测号。</span>
+    <span>数据源：~/.dsh/sessions/qq-* + usage-stats-cache.json</span>
+  </footer>
+</div>
+
+<script>
+const weekly = [
+  {w:'09-23',msgs:49,calls:172},{w:'09-30',msgs:26,calls:113},{w:'10-07',msgs:55,calls:233},
+  {w:'10-14',msgs:96,calls:554},{w:'10-21',msgs:2,calls:4},{w:'10-28',msgs:19,calls:100},
+  {w:'11-09',msgs:4,calls:6},{w:'11-30',msgs:4,calls:11}
+];
+const hours = [7,0,0,0,0,0,0,4,21,20,16,12,2,21,19,4,12,6,14,16,24,34,13,10];
+
+function drawWeekly(){
+  const svg = document.getElementById('weekly');
+  const W = 1000, H = 300, L = 38, R = 44, T = 14, B = 26;
+  const pw = W - L - R, ph = H - T - B;
+  const maxMsg = 100, maxCall = 600;
+  let s = '';
+  for (let i=0;i<=4;i++){
+    const y = T + ph*i/4;
+    s += `<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#1e293b" stroke-width="1"/>`;
+    s += `<text x="${L-8}" y="${y+4}" fill="#5f6c83" font-size="10" text-anchor="end">${maxMsg - maxMsg*i/4}</text>`;
+    s += `<text x="${W-R+8}" y="${y+4}" fill="#5f6c83" font-size="10">${maxCall - maxCall*i/4}</text>`;
+  }
+  const bw = pw/weekly.length*0.42;
+  const pts = [];
+  weekly.forEach((d,i)=>{
+    const cx = L + pw*(i+0.5)/weekly.length;
+    const bh = ph*d.msgs/maxMsg;
+    const y = T + ph - bh;
+    s += `<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${bh}" rx="3" fill="url(#bg1)"/>`;
+    s += `<text x="${cx}" y="${y-6}" fill="#9fb0c9" font-size="10" text-anchor="middle">${d.msgs}</text>`;
+    s += `<text x="${cx}" y="${H-8}" fill="#6f7d94" font-size="10" text-anchor="middle">${d.w}</text>`;
+    pts.push([cx, T + ph - ph*d.calls/maxCall]);
+  });
+  s += `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2ecc8f" stroke-width="2"/>`;
+  pts.forEach((p,i)=>{ s += `<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#0b101a" stroke="#2ecc8f" stroke-width="2"/>`;
+    s += `<text x="${p[0]}" y="${p[1]-8}" fill="#5ee0a8" font-size="10" text-anchor="middle">${weekly[i].calls}</text>`; });
+  s = `<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8dff"/><stop offset="1" stop-color="#2f5fd0"/></linearGradient></defs>` + s;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.innerHTML = s;
+}
+
+function drawDonut(){
+  const svg = document.getElementById('donut');
+  const data = [[54.4, '#8b5cf6'], [97.2, '#8b5cf6']];
+  const segs = [{v:1.59,c:'#3d7bfd'},{v:97.17,c:'#8b5cf6'},{v:1.20,c:'#2ecc8f'}];
+  const R0=70, R1=92, C=95, cx=C, cy=C;
+  let ang = -Math.PI/2, s='';
+  for (const sg of segs){
+    const a = sg.v/100*Math.PI*2;
+    const x0 = cx + R1*Math.cos(ang), y0 = cy + R1*Math.sin(ang);
+    const x1 = cx + R1*Math.cos(ang+a), y1 = cy + R1*Math.sin(ang+a);
+    const x2 = cx + R0*Math.cos(ang+a), y2 = cy + R0*Math.sin(ang+a);
+    const x3 = cx + R0*Math.cos(ang), y3 = cy + R0*Math.sin(ang);
+    const large = a > Math.PI ? 1 : 0;
+    s += `<path d="M${x0} ${y0} A${R1} ${R1} 0 ${large} 1 ${x1} ${y1} L${x2} ${y2} A${R0} ${R0} 0 ${large} 0 ${x3} ${y3} Z" fill="${sg.c}"/>`;
+    ang += a;
+  }
+  s += `<text x="${cx}" y="${cy-4}" fill="#e8edf7" font-size="17" font-weight="700" text-anchor="middle">55.9M</text>`;
+  s += `<text x="${cx}" y="${cy+16}" fill="#7f8ca6" font-size="10" text-anchor="middle">计量 tokens</text>`;
+  svg.setAttribute('viewBox','0 0 190 190');
+  svg.innerHTML = s;
+}
+
+function drawHours(){
+  const svg = document.getElementById('hours');
+  const W = 560, H = 130, B = 18, T = 8;
+  const mx = Math.max(...hours);
+  const bw = (W-6)/24;
+  let s='';
+  hours.forEach((v,i)=>{
+    const h = (H-T-B)*v/mx;
+    s += `<rect x="${3+i*bw+bw*0.12}" y="${H-B-h}" width="${bw*0.76}" height="${h}" rx="2" fill="${i>=20&&i<=22?'#f5b043':'#3d7bfd'}"/>`;
+    if (i%4===0) s += `<text x="${3+i*bw+bw/2}" y="${H-6}" fill="#6f7d94" font-size="9" text-anchor="middle">${i}h</text>`;
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+}
+drawWeekly(); drawDonut(); drawHours();
+</script>
+</body>
+</html>

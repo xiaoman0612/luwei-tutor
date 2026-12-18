@@ -168,7 +168,7 @@ Non-triggers (stay in A or B):
    标注标签在本平台请保持 ASCII。
    若输出 `{"ok": false, "reason": ...}`(例如缺字体或 Pillow),**不要换别的工具重试** ——
    直接只发文字批改,并说明批注图这次没生成成功;原因就在 `reason` 字段里。
-3. **再发图 + 文字批改。** 把新图路径按下面这一行原样放进回复,**单独一行、放最前面**,NapCat 会把它当
+3. **再发图 + 文字批改。** 把新图路径按下面这一行原样放进回复,**单独一行、放最前面**,协议端（LLBot/OneBot）会把它当
    图片发出去(已实测:字符串 CQ 码就能发本地文件,路径里的空格可以直接保留),随后再写文字批改:
    ```
    [CQ:image,file=/home/student/luwei-workspace/qq-images/xxx-annotated.jpg]
